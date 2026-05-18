@@ -2,6 +2,14 @@
 
 Demo e-commerce **Flutter** app: **Firebase Auth + Cloud Firestore** for users, cart, orders, addresses, and related data; **Fake Store** HTTP API as the primary product catalog for browsing.
 
+## Firebase is required
+
+This app **always** initializes Firebase at startup (`Firebase.initializeApp` in `lib/main.dart`) and blocks on the first auth state before showing UI. Navigation and most user data assume **Firebase Authentication** and **Cloud Firestore**. There is **no** offline or “skip Firebase” mode.
+
+- **To run the app:** you need a **working Firebase project** whose Android/iOS (and web, if used) apps match the checked-in config, or you must run **`flutterfire configure`** and replace `lib/firebase_options.dart` plus platform files so they point to **your** project.
+- **Enable** in the Firebase console what the app uses (at minimum **Authentication** — e.g. email/password — and **Firestore**, with rules that allow your test users as intended).
+- If Firebase init fails (missing/wrong config, disabled APIs, or network), the app **will not start** correctly.
+
 ## Project structure
 
 This folder is the Flutter app root (`pubspec.yaml` lives here). Shared layers are **in-repo** under `lib/` (no separate Pub path packages).
@@ -69,8 +77,9 @@ Typical **routes** (see `lib/router.dart` for the full list): `/splash`, `/login
 ## Prerequisites
 
 - **Flutter** with Dart **^3.9.2** (see `pubspec.yaml`).
+- A **Firebase project** wired to this app (see **Setup**). **Firebase is not optional.**
 - No sibling `packages/` checkout required — everything needed for imports is under **`lib/`** as `package:ecommerce_app/...`.
-- Optional: **Firebase CLI** / **FlutterFire** for `flutterfire configure` if you replace the bundled Firebase config files.
+- **Firebase CLI** and **FlutterFire CLI** (`dart pub global activate flutterfire_cli`) when you need to **create or refresh** Firebase config (`flutterfire configure`) for your own project or new platforms.
 
 ## Setup
 
@@ -81,7 +90,7 @@ Typical **routes** (see `lib/router.dart` for the full list): `/splash`, `/login
    flutter pub get
    ```
 
-2. **Firebase:** sample `lib/firebase_options.dart`, `android/app/google-services.json`, and `ios/Runner/GoogleService-Info.plist` are included. For your own project, run `flutterfire configure` and enable **Authentication** (e.g. email/password) and **Cloud Firestore** as used by the app.
+2. **Firebase (required):** The repo includes sample `lib/firebase_options.dart`, `android/app/google-services.json`, and `ios/Runner/GoogleService-Info.plist`. They must correspond to a **live** Firebase project where **Auth** and **Firestore** are enabled; otherwise **implement your own**: install FlutterFire, run `flutterfire configure` from this directory, and turn on the same products in the [Firebase console](https://console.firebase.google.com/). Without valid Firebase configuration, **builds may succeed but the app will fail at runtime** during startup.
 
 3. **Platforms:** **Android** and **iOS** targets are in the repo. **`main.dart`** sets Firebase auth persistence for web; add a `web/` target with `flutter create . --platforms=web` if you need to run in the browser.
 
