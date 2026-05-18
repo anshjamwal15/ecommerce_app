@@ -1,0 +1,660 @@
+================================================================================
+FIREBASE FIRESTORE API LIST - E-COMMERCE APP
+================================================================================
+
+This document lists all Firebase Firestore APIs needed for the complete 
+e-commerce application functionality.
+
+================================================================================
+1. AUTHENTICATION APIs (Firebase Auth)
+================================================================================
+
+1.1 User Authentication
+------------------------
+- signInWithEmailAndPassword(email, password)
+  Purpose: Sign in existing users with email/password
+  
+- createUserWithEmailAndPassword(email, password)
+  Purpose: Create new user accounts
+  
+- signOut()
+  Purpose: Sign out current user
+  
+- sendPasswordResetEmail(email)
+  Purpose: Send password reset email to users
+  
+- updatePassword(newPassword)
+  Purpose: Update user password
+  
+- updateEmail(newEmail)
+  Purpose: Update user email address
+  
+- deleteUser()
+  Purpose: Delete user account
+  
+- onAuthStateChanged()
+  Purpose: Listen to authentication state changes
+  
+- currentUser
+  Purpose: Get currently authenticated user
+
+
+================================================================================
+2. USER PROFILE APIs
+================================================================================
+
+Collection: users/{userId}
+
+2.1 User Profile Management
+----------------------------
+- createUserProfile(userId, data)
+  Purpose: Create user profile document
+  Fields: {
+    uid: string,
+    email: string,
+    displayName: string,
+    photoURL: string,
+    phoneNumber: string,
+    isPremiumMember: boolean,
+    memberSince: timestamp,
+    createdAt: timestamp,
+    updatedAt: timestamp
+  }
+
+- getUserProfile(userId)
+  Purpose: Fetch user profile data
+  
+- updateUserProfile(userId, data)
+  Purpose: Update user profile information
+  
+- deleteUserProfile(userId)
+  Purpose: Delete user profile
+
+
+================================================================================
+3. PRODUCT APIs
+================================================================================
+
+Collection: products/{productId}
+
+3.1 Product Management
+-----------------------
+- getAllProducts()
+  Purpose: Fetch all products for product list screen
+  Query: orderBy('createdAt', 'desc')
+  
+- getProductById(productId)
+  Purpose: Fetch single product details for product detail screen
+  
+- getProductsByCategory(categoryId)
+  Purpose: Fetch products filtered by category
+  Query: where('categoryId', '==', categoryId)
+  
+- getFeaturedProducts()
+  Purpose: Fetch featured/recommended products for home screen
+  Query: where('isFeatured', '==', true).limit(10)
+  
+- searchProducts(searchQuery)
+  Purpose: Search products by name or description
+  Query: where('name', '>=', searchQuery).where('name', '<=', searchQuery + '\uf8ff')
+  
+- getProductsByPriceRange(minPrice, maxPrice)
+  Purpose: Filter products by price range
+  Query: where('price', '>=', minPrice).where('price', '<=', maxPrice)
+  
+- getNewArrivals()
+  Purpose: Fetch newly added products
+  Query: where('isNewArrival', '==', true).orderBy('createdAt', 'desc')
+
+Product Document Fields:
+{
+  id: string,
+  name: string,
+  description: string,
+  category: string,
+  categoryId: string,
+  price: number,
+  originalPrice: number,
+  discountPercent: number,
+  rating: number,
+  reviewCount: number,
+  recommendPercent: number,
+  inStock: boolean,
+  stockQuantity: number,
+  isNewArrival: boolean,
+  isFeatured: boolean,
+  images: array<string>,
+  colors: array<{name: string, code: string}>,
+  sizes: array<string>,
+  specifications: map<string, string>,
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+
+
+================================================================================
+4. CATEGORY APIs
+================================================================================
+
+Collection: categories/{categoryId}
+
+4.1 Category Management
+------------------------
+- getAllCategories()
+  Purpose: Fetch all product categories
+  
+- getCategoryById(categoryId)
+  Purpose: Fetch single category details
+  
+- getFeaturedCategories()
+  Purpose: Fetch featured categories for home screen
+  Query: where('isFeatured', '==', true)
+
+Category Document Fields:
+{
+  id: string,
+  name: string,
+  description: string,
+  itemCount: number,
+  icon: string,
+  imageUrl: string,
+  isFeatured: boolean,
+  isNew: boolean,
+  displayOrder: number,
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+
+
+================================================================================
+5. CART APIs
+================================================================================
+
+Collection: users/{userId}/cart/{cartItemId}
+
+5.1 Shopping Cart Management
+-----------------------------
+- getCartItems(userId)
+  Purpose: Fetch all items in user's cart
+  
+- addToCart(userId, cartItem)
+  Purpose: Add product to cart
+  Fields: {
+    productId: string,
+    productName: string,
+    productImage: string,
+    variant: string,
+    color: string,
+    size: string,
+    price: number,
+    quantity: number,
+    addedAt: timestamp
+  }
+  
+- updateCartItemQuantity(userId, cartItemId, quantity)
+  Purpose: Update quantity of cart item
+  
+- removeFromCart(userId, cartItemId)
+  Purpose: Remove item from cart
+  
+- clearCart(userId)
+  Purpose: Clear all items from cart
+  
+- getCartTotal(userId)
+  Purpose: Calculate total cart value
+  
+- getCartItemCount(userId)
+  Purpose: Get total number of items in cart
+
+
+================================================================================
+6. WISHLIST APIs
+================================================================================
+
+Collection: users/{userId}/wishlist/{wishlistItemId}
+
+6.1 Wishlist Management
+------------------------
+- getWishlistItems(userId)
+  Purpose: Fetch all items in user's wishlist
+  
+- addToWishlist(userId, productId)
+  Purpose: Add product to wishlist
+  Fields: {
+    productId: string,
+    productName: string,
+    productImage: string,
+    price: number,
+    addedAt: timestamp
+  }
+  
+- removeFromWishlist(userId, wishlistItemId)
+  Purpose: Remove item from wishlist
+  
+- isInWishlist(userId, productId)
+  Purpose: Check if product is in wishlist
+
+
+================================================================================
+7. ORDER APIs
+================================================================================
+
+Collection: orders/{orderId}
+
+7.1 Order Management
+--------------------
+- createOrder(userId, orderData)
+  Purpose: Create new order after checkout
+  Fields: {
+    orderId: string,
+    orderNumber: string,
+    userId: string,
+    userEmail: string,
+    items: array<{
+      productId: string,
+      productName: string,
+      productImage: string,
+      variant: string,
+      size: string,
+      quantity: number,
+      price: number
+    }>,
+    shippingAddress: {
+      fullName: string,
+      street: string,
+      city: string,
+      postalCode: string,
+      country: string
+    },
+    paymentMethod: string,
+    paymentStatus: string,
+    subtotal: number,
+    tax: number,
+    shipping: number,
+    total: number,
+    status: string, // 'pending', 'processing', 'on_the_way', 'delivered', 'cancelled'
+    trackingNumber: string,
+    estimatedDelivery: timestamp,
+    placedAt: timestamp,
+    updatedAt: timestamp
+  }
+  
+- getUserOrders(userId)
+  Purpose: Fetch all orders for a user
+  Query: where('userId', '==', userId).orderBy('placedAt', 'desc')
+  
+- getOrderById(orderId)
+  Purpose: Fetch single order details
+  
+- getOrdersByStatus(userId, status)
+  Purpose: Filter orders by status
+  Query: where('userId', '==', userId).where('status', '==', status)
+  
+- updateOrderStatus(orderId, status)
+  Purpose: Update order status
+  
+- cancelOrder(orderId)
+  Purpose: Cancel an order
+  
+- getActiveOrders(userId)
+  Purpose: Fetch orders that are in progress
+  Query: where('userId', '==', userId).where('status', 'in', ['pending', 'processing', 'on_the_way'])
+  
+- getDeliveredOrders(userId)
+  Purpose: Fetch completed orders
+  Query: where('userId', '==', userId).where('status', '==', 'delivered')
+
+
+================================================================================
+8. SHIPPING ADDRESS APIs
+================================================================================
+
+Collection: users/{userId}/addresses/{addressId}
+
+8.1 Address Management
+-----------------------
+- getShippingAddresses(userId)
+  Purpose: Fetch all saved shipping addresses
+  
+- addShippingAddress(userId, addressData)
+  Purpose: Add new shipping address
+  Fields: {
+    id: string,
+    fullName: string,
+    street: string,
+    city: string,
+    state: string,
+    postalCode: string,
+    country: string,
+    phoneNumber: string,
+    isDefault: boolean,
+    createdAt: timestamp,
+    updatedAt: timestamp
+  }
+  
+- updateShippingAddress(userId, addressId, addressData)
+  Purpose: Update existing address
+  
+- deleteShippingAddress(userId, addressId)
+  Purpose: Delete shipping address
+  
+- setDefaultAddress(userId, addressId)
+  Purpose: Set address as default
+  
+- getDefaultAddress(userId)
+  Purpose: Fetch default shipping address
+  Query: where('isDefault', '==', true).limit(1)
+
+
+================================================================================
+9. PAYMENT METHOD APIs
+================================================================================
+
+Collection: users/{userId}/paymentMethods/{paymentMethodId}
+
+9.1 Payment Method Management
+------------------------------
+- getPaymentMethods(userId)
+  Purpose: Fetch all saved payment methods
+  
+- addPaymentMethod(userId, paymentData)
+  Purpose: Add new payment method
+  Fields: {
+    id: string,
+    type: string, // 'credit_card', 'debit_card', 'upi', 'paypal'
+    cardNumber: string, // last 4 digits only
+    cardHolderName: string,
+    expiryDate: string,
+    isDefault: boolean,
+    createdAt: timestamp,
+    updatedAt: timestamp
+  }
+  
+- updatePaymentMethod(userId, paymentMethodId, paymentData)
+  Purpose: Update payment method
+  
+- deletePaymentMethod(userId, paymentMethodId)
+  Purpose: Delete payment method
+  
+- setDefaultPaymentMethod(userId, paymentMethodId)
+  Purpose: Set payment method as default
+
+
+================================================================================
+10. REVIEW & RATING APIs
+================================================================================
+
+Collection: products/{productId}/reviews/{reviewId}
+
+10.1 Product Reviews
+--------------------
+- getProductReviews(productId)
+  Purpose: Fetch all reviews for a product
+  Query: orderBy('createdAt', 'desc')
+  
+- addReview(productId, reviewData)
+  Purpose: Add product review
+  Fields: {
+    id: string,
+    userId: string,
+    userName: string,
+    userPhoto: string,
+    rating: number,
+    title: string,
+    comment: string,
+    images: array<string>,
+    isVerifiedPurchase: boolean,
+    helpfulCount: number,
+    createdAt: timestamp,
+    updatedAt: timestamp
+  }
+  
+- updateReview(productId, reviewId, reviewData)
+  Purpose: Update existing review
+  
+- deleteReview(productId, reviewId)
+  Purpose: Delete review
+  
+- markReviewHelpful(productId, reviewId)
+  Purpose: Increment helpful count
+
+
+================================================================================
+11. COUPON & DISCOUNT APIs
+================================================================================
+
+Collection: coupons/{couponId}
+
+11.1 Coupon Management
+----------------------
+- validateCoupon(couponCode)
+  Purpose: Validate and fetch coupon details
+  Query: where('code', '==', couponCode).where('isActive', '==', true)
+  
+- applyCoupon(userId, couponCode)
+  Purpose: Apply coupon to user's cart
+  
+- getUserCoupons(userId)
+  Purpose: Fetch available coupons for user
+
+Coupon Document Fields:
+{
+  id: string,
+  code: string,
+  description: string,
+  discountType: string, // 'percentage', 'fixed'
+  discountValue: number,
+  minOrderValue: number,
+  maxDiscount: number,
+  isActive: boolean,
+  validFrom: timestamp,
+  validUntil: timestamp,
+  usageLimit: number,
+  usedCount: number,
+  createdAt: timestamp
+}
+
+
+================================================================================
+12. NOTIFICATION APIs
+================================================================================
+
+Collection: users/{userId}/notifications/{notificationId}
+
+12.1 Notification Management
+-----------------------------
+- getUserNotifications(userId)
+  Purpose: Fetch all notifications for user
+  Query: orderBy('createdAt', 'desc')
+  
+- markNotificationAsRead(userId, notificationId)
+  Purpose: Mark notification as read
+  
+- deleteNotification(userId, notificationId)
+  Purpose: Delete notification
+  
+- getUnreadNotificationCount(userId)
+  Purpose: Get count of unread notifications
+  Query: where('isRead', '==', false)
+
+Notification Document Fields:
+{
+  id: string,
+  userId: string,
+  type: string, // 'order_update', 'promotion', 'system'
+  title: string,
+  message: string,
+  imageUrl: string,
+  actionUrl: string,
+  isRead: boolean,
+  createdAt: timestamp
+}
+
+
+================================================================================
+13. ANALYTICS & TRACKING APIs
+================================================================================
+
+Collection: analytics/{analyticsId}
+
+13.1 User Activity Tracking
+----------------------------
+- trackProductView(userId, productId)
+  Purpose: Track product views for recommendations
+  
+- trackSearch(userId, searchQuery)
+  Purpose: Track search queries
+  
+- trackPurchase(userId, orderId, amount)
+  Purpose: Track completed purchases
+  
+- getUserActivityStats(userId)
+  Purpose: Fetch user shopping statistics
+
+
+================================================================================
+14. BANNER & PROMOTION APIs
+================================================================================
+
+Collection: banners/{bannerId}
+
+14.1 Banner Management
+----------------------
+- getActiveBanners()
+  Purpose: Fetch active promotional banners for home screen
+  Query: where('isActive', '==', true).orderBy('displayOrder')
+
+Banner Document Fields:
+{
+  id: string,
+  title: string,
+  description: string,
+  imageUrl: string,
+  actionUrl: string,
+  displayOrder: number,
+  isActive: boolean,
+  validFrom: timestamp,
+  validUntil: timestamp,
+  createdAt: timestamp
+}
+
+
+================================================================================
+15. SETTINGS & PREFERENCES APIs
+================================================================================
+
+Collection: users/{userId}/settings
+
+15.1 User Settings
+------------------
+- getUserSettings(userId)
+  Purpose: Fetch user preferences and settings
+  
+- updateUserSettings(userId, settings)
+  Purpose: Update user settings
+  Fields: {
+    emailNotifications: boolean,
+    pushNotifications: boolean,
+    smsNotifications: boolean,
+    language: string,
+    currency: string,
+    theme: string,
+    updatedAt: timestamp
+  }
+
+
+================================================================================
+16. REAL-TIME LISTENERS
+================================================================================
+
+16.1 Real-time Data Sync
+------------------------
+- onCartItemsChanged(userId, callback)
+  Purpose: Listen to cart changes in real-time
+  
+- onOrderStatusChanged(orderId, callback)
+  Purpose: Listen to order status updates
+  
+- onNotificationsChanged(userId, callback)
+  Purpose: Listen to new notifications
+  
+- onProductStockChanged(productId, callback)
+  Purpose: Listen to product stock updates
+
+
+================================================================================
+17. BATCH OPERATIONS
+================================================================================
+
+17.1 Batch Writes
+-----------------
+- batchAddToCart(userId, items)
+  Purpose: Add multiple items to cart at once
+  
+- batchUpdateOrderStatus(orderIds, status)
+  Purpose: Update multiple orders
+  
+- batchDeleteCartItems(userId, itemIds)
+  Purpose: Delete multiple cart items
+
+
+================================================================================
+18. SECURITY RULES REQUIREMENTS
+================================================================================
+
+Required Firestore Security Rules:
+- Users can only read/write their own profile data
+- Users can only read/write their own cart items
+- Users can only read/write their own orders
+- Users can only read/write their own addresses
+- Users can only read/write their own payment methods
+- All users can read products and categories
+- Only authenticated users can write reviews
+- Only admins can write products, categories, and banners
+
+
+================================================================================
+19. INDEXES REQUIRED
+================================================================================
+
+Composite Indexes:
+- products: (categoryId, createdAt DESC)
+- products: (isFeatured, createdAt DESC)
+- products: (price ASC, createdAt DESC)
+- orders: (userId, placedAt DESC)
+- orders: (userId, status, placedAt DESC)
+- reviews: (productId, createdAt DESC)
+
+
+================================================================================
+20. CLOUD FUNCTIONS (Optional but Recommended)
+================================================================================
+
+20.1 Triggered Functions
+------------------------
+- onOrderCreated(orderId)
+  Purpose: Send order confirmation email/notification
+  
+- onOrderStatusChanged(orderId, newStatus)
+  Purpose: Send status update notifications
+  
+- onProductReviewAdded(productId, reviewId)
+  Purpose: Update product rating and review count
+  
+- onUserCreated(userId)
+  Purpose: Initialize user profile and settings
+  
+- onPaymentSuccess(orderId)
+  Purpose: Update order status and inventory
+
+
+================================================================================
+END OF API LIST
+================================================================================
+
+Total Collections: 15+
+Total API Operations: 100+
+
+Note: This list covers all Firebase Firestore APIs needed for a complete
+e-commerce application. Implement security rules and indexes before deploying
+to production.
